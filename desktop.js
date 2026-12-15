@@ -84,10 +84,38 @@ function fly(o,mode,reverse=false){
  let from={transform:'translate('+(b.x+b.width/2-a.x-a.width/2)+'px,'+(b.y+b.height/2-a.y-a.height/2)+'px) scale(.085)',opacity:.1},to={transform:'none',opacity:1};
  return o.el.animate(reverse?[to,from]:[from,to],{duration:reverse?190:350,easing:reverse?'cubic-bezier(.55,0,.82,.4)':'cubic-bezier(.16,.88,.24,1.06)'})
 }
+// Keep the same browsing context. Detaching a cross-origin iframe reloads the player.
+let parkedDrive,driveExpiry;
+function parkDrive(o){
+ parkedDrive=o;
+ o.el.inert=true;o.el.classList.remove('front');o.tab.remove();
+ clearTimeout(driveExpiry);
+ driveExpiry=setTimeout(()=>{
+  if(parkedDrive!==o)return;
+  parkedDrive=null;o.cleanup?.();o.el.remove()
+ },300000)
+}
+function prepareDrive(idle=false){
+ const net=navigator.connection;
+ if(parkedDrive||api.has('drive')||!navigator.onLine||document.hidden||net?.saveData)return;
+ if(net&&['slow-2g','2g'].includes(net.effectiveType))return;
+ // Leave mobile, metered and slower connections alone until the Zeekr folder opens.
+ if(idle&&(compact.matches||!matchMedia('(hover:hover) and (pointer:fine)').matches||
+    net?.type==='cellular'||net?.effectiveType==='3g'||net?.downlink<5||navigator.deviceMemory<4))return;
+ open('drive',true)
+}
+window.addEventListener('load',()=>{
+ const warm=()=>prepareDrive(true);
+ if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:2500});
+ else setTimeout(warm,800)
+},{once:true});
 function hide(o,close=false){
  if(!o||o.lock)return;
  o.lock=true;beep(close?'close':'tap');o.el.querySelectorAll('video').forEach(v=>v.pause());
- function done(){o.lock=false;o.el.hidden=true;if(close){o.cleanup?.();o.el.remove();o.tab.remove();api.delete(o.k);if(o.k!=="bin"){const ix=historyList.indexOf(o.k);if(ix>=0)historyList.splice(ix,1);historyList.unshift(o.k);refreshBin()}}if(active===o)focus(order()[0])}
+ function done(){o.lock=false;o.el.hidden=true;if(close){
+  if(o.k==='drive'&&navigator.onLine)parkDrive(o);
+  else{o.cleanup?.();o.el.remove();o.tab.remove()}
+  api.delete(o.k);if(o.k!=="bin"){const ix=historyList.indexOf(o.k);if(ix>=0)historyList.splice(ix,1);historyList.unshift(o.k);refreshBin()}}if(active===o)focus(order()[0])}
  let a=fly(o,close?'icon':'tab',true);if(a)a.onfinish=done;else done()
 }
 function max(o){
@@ -100,20 +128,29 @@ function fit(o){
  o.el.style.width=Math.min(o.w,w-16)+'px';o.el.style.height=Math.min(o.h,h-16)+'px';
  o.el.style.left=clamp(o.x,0,w-Math.min(o.w,w-16))+'px';o.el.style.top=clamp(o.y,0,h-Math.min(o.h,h-16))+'px';
 }
-function open(k){
+function open(k,prepare=false){
  if(k==='mg'){open('other');api.get('other').el.querySelector('[data-act=mg]')?.click();return}
 
- if(!config[k])return;dismiss();let o=api.get(k);
+ if(!config[k])return;if(!prepare)dismiss();
+ if(k==='zeekr')prepareDrive();
+ let o=api.get(k);
+ if(k==='drive'&&parkedDrive){
+  o=parkedDrive;parkedDrive=null;clearTimeout(driveExpiry);
+  o.el.inert=false;o.el.classList.add('max');o.tab.classList.remove('active');tasks.append(o.tab);api.set(k,o);
+  fit(o);focus(o);o.el.dispatchEvent(new Event('driveopen'));fly(o,'icon');beep('open');return
+ }
  if(o){if(o.lock)return;const back=o.el.hidden;focus(o);if(back)fly(o,'tab');return}
  const [title,w,h,color]=config[k];const el=document.createElement('section'),tab=document.createElement('button'),ico=k==='drive'?'zeekr':k;
- tab.title=title;tab.className='raised';tab.innerHTML=pixel(ico)+'<span>'+title+'</span>';tasks.append(tab);
+ tab.title=title;tab.className='raised';tab.innerHTML=pixel(ico)+'<span>'+title+'</span>';if(!prepare)tasks.append(tab);
  el.className='win';el.setAttribute('role','dialog');el.setAttribute('aria-label',title);el.dataset.id=k;el.style.setProperty('--accent','#cbd9fc');
  el.innerHTML='<header class="caption">'+pixel(ico)+'<span>'+title+'</span><button class="raised wmin" title="最小化" aria-label="最小化"></button><button class="raised wmax" title="最大化" aria-label="最大化"></button><button class="raised wclose" title="关闭" aria-label="关闭"></button></header><div class="winbody"></div><span class="resize"></span>';
+ if(prepare)el.inert=true;
  windows.append(el);const step=order().length%4*15;
  o={k,el,tab,w,h,x:(windows.clientWidth-w)/2+step,y:(windows.clientHeight-h)/2+step,trigger:document.querySelector('[data-app="'+ico+'"]')||desk};
- api.set(k,o);fit(o);if(k==='drive')el.classList.add('max');
- focus(o);el.onpointerdown=()=>{if(o!==active)focus(o)};
- el.addEventListener('focusin',()=>{if(!o.lock&&o!==active)focus(o)});
+ fit(o);if(k==='drive')el.classList.add('max');
+ if(prepare)parkDrive(o);else{api.set(k,o);focus(o)}
+ el.onpointerdown=()=>{if(o!==active)focus(o)};
+ el.addEventListener('focusin',()=>{if(!o.lock&&!el.inert&&o!==active)focus(o)});
  tab.onclick=()=>active===o?hide(o):open(k);
  const cap=el.querySelector('.caption'),body=el.querySelector('.winbody');let x,y;
  cap.querySelector('.wmin').onclick=()=>hide(o);cap.querySelector('.wclose').onclick=()=>hide(o,true);cap.querySelector('.wmax').onclick=()=>max(o);cap.ondblclick=e=>{if(!e.target.closest('button'))max(o)};
@@ -122,7 +159,7 @@ function open(k){
  if(k==='bin'){refreshBin();body.onclick=e=>{if(e.target.closest('[data-empty]')){historyList.length=0;refreshBin()}else if(e.target.closest('[data-go]'))open(e.target.closest('[data-go]').dataset.go)}}
  else if(['resume','paint','contact'].includes(k))o.cleanup=window.kaniApp(k,body);
  else o.cleanup=window.portfolio(k,body,()=>hide(o,true));
- fly(o,'icon');beep('open');
+ if(!prepare){fly(o,'icon');beep('open')}
 }
 function refreshBin(){const bin=api.get('bin');if(!bin)return;bin.el.querySelector('.winbody').innerHTML='<div class="binbody"><div class="binbar">最近关闭的窗口 '+(historyList.length?'<button class="classic" data-empty>清空记录</button>':'')+'</div>'+(historyList.length?historyList.map(row).join(''):'<p>回收站是空的。</p>')+'</div>'}
 window.kaniOpen=open;

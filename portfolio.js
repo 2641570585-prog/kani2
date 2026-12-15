@@ -25,20 +25,56 @@ function computer(el){
 }
 function drive(el){
  // Preserve the original Figma player and all of its triggers. No player simulation.
- el.innerHTML='<div class="explorer cockpit"><nav class="path drivebar" aria-label="车机展示方式">'+button('fig','交互原型','active')+button('recording','演示录屏')+'<a class="external" target="_blank" rel="noopener noreferrer" href="https://www.figma.com/proto/udG8G99xGAE7KTCV85KUXG/JD%E7%AC%94%E8%AF%95?node-id=160-853&amp;p=f&amp;viewport=-688%2C431%2C0.14&amp;t=p80RnOYP5RDywdJb-1&amp;scaling=contain&amp;content-scaling=fixed&amp;page-id=0%3A1">打开 Figma ↗</a></nav><iframe title="极氪 007GT 原版 Figma 交互原型" class="fig" allow="fullscreen" allowfullscreen></iframe><video class="recording" hidden playsinline controls preload="none" poster="assets/007GT-poster.jpg" src="assets/007GT-demo.mp4" aria-label="极氪 007GT 原始操作录屏"></video></div>';
- const frame=$(el,'.fig'),video=$(el,'.recording'),controls=el.querySelectorAll('.drivebar button');
- function select(recording){
-  frame.hidden=recording;video.hidden=!recording;
-  controls.forEach(b=>{const on=(b.dataset.act==='recording')===recording;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
-  if(recording){video.play().catch(()=>{});return}
-  video.pause();if(!frame.hasAttribute('src'))frame.src=proto;
+ el.innerHTML='<div class="explorer cockpit"><nav class="path drivebar" aria-label="车机展示方式">'+button('fig','交互原型','active')+button('recording','演示录屏')+'<a class="external" target="_blank" rel="noopener noreferrer" href="https://www.figma.com/proto/udG8G99xGAE7KTCV85KUXG/JD%E7%AC%94%E8%AF%95?node-id=160-853&amp;p=f&amp;viewport=-688%2C431%2C0.14&amp;t=p80RnOYP5RDywdJb-1&amp;scaling=contain&amp;content-scaling=fixed&amp;page-id=0%3A1">打开 Figma ↗</a></nav><div class="drive-stage"><div class="drive-loading"><img alt="" src="assets/007GT-first.jpg"><div class="drive-note"><span role="status">正在连接 Figma…</span>'+button('reveal','显示原型')+button('recording','先看录屏','primary')+'</div></div></div><video class="recording" hidden playsinline controls preload="none" aria-label="极氪 007GT 原始操作录屏"></video></div>';
+ const win=el.closest('.win'),stage=$(el,'.drive-stage'),loading=$(stage,'.drive-loading'),video=$(el,'.recording'),controls=el.querySelectorAll('.drivebar button');
+ let frame,check,limit;
+ function reveal(){
+  clearInterval(check);clearTimeout(limit);loading.hidden=true
  }
- select(!navigator.onLine);
- el.onclick=e=>{const btn=e.target.closest('[data-act]');if(btn)select(btn.dataset.act==='recording')};
- const pause=()=>{if(document.hidden||!el.closest('.win')?.classList.contains('front'))video.pause()};
- const observer=new MutationObserver(pause);observer.observe(el.closest('.win'),{attributes:true,attributeFilter:['class','hidden']});
+ function connect(){
+  if(frame||!navigator.onLine)return;
+  frame=document.createElement('iframe');
+  frame.title='极氪 007GT 原版 Figma 交互原型';frame.className='fig';
+  frame.allow='fullscreen';frame.allowFullscreen=true;
+  // Figma can fire load for a redirect before its player loads. Keep a dismissible
+  // preview until the player's child frame appears, with a bounded fallback.
+  loading.hidden=false;
+  frame.addEventListener('load',()=>{
+   if(loading.hidden)return;
+   clearInterval(check);
+   check=setInterval(()=>{
+    try{if(frame.contentWindow?.length)reveal()}catch{reveal()}
+   },150);
+   clearTimeout(limit);limit=setTimeout(reveal,10000)
+  });
+  limit=setTimeout(reveal,16000);
+  frame.src=proto;stage.prepend(frame)
+ }
+ function select(recording){
+  stage.hidden=recording;video.hidden=!recording;
+  controls.forEach(b=>{const on=(b.dataset.act==='recording')===recording;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+  if(recording){
+   if(!video.hasAttribute('src')){video.poster='assets/007GT-poster.jpg';video.src='assets/007GT-demo.mp4'}
+   video.play().catch(()=>{});return
+  }
+  video.pause();connect()
+ }
+ function show(){select(!navigator.onLine)}
+ function reconnect(){if(!stage.hidden)connect()}
+ show();
+ el.onclick=e=>{const btn=e.target.closest('[data-act]');if(!btn)return;
+  if(btn.dataset.act==='reveal'||(btn.dataset.act==='fig'&&!stage.hidden)){reveal();return}
+  if(btn.dataset.act==='fig'&&!navigator.onLine&&!frame){window.kaniToast('网络恢复后可打开交互原型');return}
+  select(btn.dataset.act==='recording')};
+ const pause=()=>{if(document.hidden||win.inert||win.hidden||!win.classList.contains('front'))video.pause()};
+ const observer=new MutationObserver(pause);observer.observe(win,{attributes:true,attributeFilter:['class','hidden','inert']});
+ win.addEventListener('driveopen',show);
+ window.addEventListener('online',reconnect);
  document.addEventListener('visibilitychange',pause);
- return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',pause);video.pause();frame.src='about:blank'}
+ return ()=>{
+  reveal();observer.disconnect();win.removeEventListener('driveopen',show);window.removeEventListener('online',reconnect);
+  document.removeEventListener('visibilitychange',pause);video.pause();frame?.remove()
+ }
 }
 function trailer(index){
  const [id,title,time]=clips[index];
