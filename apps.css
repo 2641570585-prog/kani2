@@ -1,0 +1,217 @@
+/* Window interiors, isolated from the desktop and the case viewer. */
+.ka-app {
+  --ka-black:#080818; --ka-soft:#454762; --ka-gray:#c0c0c0;
+  --ka-paper:#fff; --ka-navy:#000080; --ka-blue:#000080;
+  --ka-raise:inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+  --ka-inset:inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #000, inset -2px -2px #dfdfdf;
+  --ka-etched:inset 1px 1px #808080, inset -1px -1px #fff;
+  --ka-ui:"Tahoma","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  --ka-mono:"Consolas","Courier New",monospace;
+  position:relative; display:block; isolation:isolate; container:ka / size;
+  width:100%; height:100%; overflow:hidden; color:var(--ka-black);
+  font:14px/1.65 var(--ka-ui); letter-spacing:0; background:var(--ka-gray);
+  text-align:left; user-select:text;
+}
+.ka-app, .ka-app *{box-sizing:border-box}
+.ka-app :is(h1,h2,p,dl,dt,dd,figure,nav,section,article,header,footer,aside,output){padding:0;margin:0;border:0;min-width:0;font:inherit;color:inherit;text-align:left;letter-spacing:0;background:none}
+.ka-app img{display:block;height:auto;max-width:100%;object-fit:cover}
+.ka-app :is(button,a){font:inherit;color:var(--ka-black);text-decoration:none;letter-spacing:0;cursor:pointer;user-select:none;touch-action:manipulation}
+.ka-app button{border:0;margin:0;padding:0;background:none;display:inline-flex;align-items:center;justify-content:center}
+.ka-app :is(button,a,article):focus-visible{outline:2px dotted #000080;outline-offset:-4px}
+.ka-app .ka-symbol{display:inline-block;flex:none;width:16px;height:16px;vertical-align:middle}
+.ka-app .ka-btn,.ka-app .ka-bar>button,.ka-app .ka-tools button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:34px;padding:5px 11px;border:0;border-radius:0;
+  color:var(--ka-black);background:var(--ka-gray);box-shadow:var(--ka-raise);
+  white-space:nowrap;font-weight:400;font-size:14px;line-height:1.3;
+}
+.ka-app .ka-btn .ka-symbol{color:var(--ka-navy)}
+.ka-app :is(.ka-btn,.ka-tools button,.ka-bar button):hover:not(:disabled){background-color:#d4d6db}
+.ka-app :is(.ka-btn,.ka-tools button,.ka-bar button):active:not(:disabled),
+.ka-app .ka-tools button[aria-pressed=true],.ka-app .ka-bar button[aria-pressed=true]{
+  background:repeating-conic-gradient(#fff 0 25%, #c0c0c0 0 50%) 0 0 / 2px 2px;
+  box-shadow:var(--ka-inset);color:var(--ka-navy);
+}
+.ka-app button:disabled{opacity:1;color:#808080;text-shadow:1px 1px 0 #fff;cursor:default}
+.ka-app.ka-resume,.ka-app.ka-contact{overflow:auto}
+.ka-profile{display:grid;grid-template-columns:clamp(158px,24cqw,228px) 1fr;gap:clamp(12px,2.6cqw,30px);height:100%;max-width:1080px;margin:auto;padding:clamp(12px,2.5cqw,30px);min-height:380px}
+.ka-profile .ka-bio{
+  align-self:center;display:flex;flex-direction:column;align-items:center;gap:15px;
+  text-align:center;position:relative;padding-top:5px;user-select:none;
+}
+.ka-profile .ka-bio figure{
+  position:relative;width:min(79%,32cqh);max-width:154px;background:white;
+  padding:4px;box-shadow:var(--ka-inset);
+}
+.ka-bio figure img{width:100%;aspect-ratio:3 / 4;object-position:50% 27%;background:#fff}
+.ka-profile .ka-bio h1{color:#000060;font-size:25px;letter-spacing:.13em;font-weight:800;line-height:1.32;text-align:center}
+.ka-bio strong{font:700 12px/1.2 var(--ka-mono);letter-spacing:.075em;display:block;margin-top:4px}
+.ka-bio span{display:inline-block;padding:0 8px;background:var(--ka-navy);color:white;margin-top:7px;font-size:13px;font-weight:bold}
+.ka-actions{display:grid;gap:9px;width:min(100%,160px)}
+.ka-profile .ka-folder{display:flex;min-height:0;min-width:0;flex-direction:column}
+.ka-profile nav{display:flex;gap:0;flex:none;isolation:isolate;margin-bottom:0}
+.ka-profile nav button{
+  position:relative;flex:1;font-weight:bold;font-size:14px;line-height:1.3;min-height:40px;
+  background:var(--ka-gray);box-shadow:var(--ka-raise);font-weight:400;
+}
+.ka-profile nav button[aria-selected=true]{background:var(--ka-navy);color:#fff;font-weight:700;box-shadow:var(--ka-inset)}
+.ka-profile nav button:hover:not([aria-selected=true]){background:#d4d6db}
+.ka-profile article{
+  flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(15px,3cqw,36px);
+  box-shadow:var(--ka-inset);background:var(--ka-paper);
+  font-size:clamp(14px,1.9cqw,16px);line-height:1.8;
+}
+.ka-profile article h2{font-size:clamp(17px,2.6cqw,24px);font-weight:800;line-height:1.45}
+.ka-profile .ka-intro h2{font-size:clamp(22px,3.6cqw,32px);margin-bottom:.6em;display:inline-block;color:var(--ka-navy)}
+.ka-intro h2 span{color:var(--ka-navy)}
+.ka-profile .ka-intro p{margin:0 0 .88em}
+.ka-profile .ka-cta{font-weight:700;font-size:14px;gap:9px;color:var(--ka-navy);text-decoration:underline;text-underline-offset:3px;padding:3px 0;line-height:1.45}
+.ka-cta:hover{background:#daebff}
+.ka-browse{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px dashed #aab0bb;margin-top:20px;padding-top:16px}
+.ka-shortcuts{display:flex;align-items:center;justify-content:space-between;width:65%;min-width:210px;flex:1;max-width:288px}
+.ka-app .ka-shortcuts button{display:flex;flex:1;flex-direction:column;gap:3px;font-size:12px;line-height:1.4;min-height:62px}
+.ka-app .ka-shortcuts img{width:40px;height:40px;image-rendering:pixelated}
+.ka-app .ka-shortcuts button:hover{background:var(--ka-navy);color:#fff;outline:1px dotted white;outline-offset:-2px}
+.ka-shortcuts button:hover img{transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){.ka-shortcuts button:hover img{transform:none}}
+.ka-app .ka-project{display:grid;width:100%;grid-template-columns:clamp(80px,13cqw,145px) 1fr 18px;gap:12px;align-items:center;padding:14px 0;text-align:left;font-size:13px;line-height:1.6}
+.ka-project:first-child{padding-top:0}
+.ka-project:last-child{padding-bottom:0}
+.ka-project+.ka-project{border-top:1px dashed #aab0bb}
+.ka-project img{width:100%;aspect-ratio:1.65;border:1px solid #808080;transition:transform 150ms}
+.ka-project:hover img{transform:scale(1.03)}
+.ka-project:hover b{background:#daebff}
+.ka-project b{display:block;font-size:15px;line-height:1.4;margin:2px 0 5px}
+.ka-project small{color:var(--ka-soft);font-size:12px}
+.ka-profile .ka-heading{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ka-heading>span{padding:3px 6px;font:700 15px/1.1 var(--ka-mono);background:var(--ka-navy);color:white}
+.ka-profile .ka-meta{margin-top:7px;color:var(--ka-soft);font-size:14px}
+.ka-profile .ka-work dt{font-weight:700;line-height:1.5;margin:.95em 0 .25em}
+.ka-work dt:before{content:"";display:inline-block;width:8px;height:8px;border:1px solid;margin-right:7px;background:var(--ka-navy)}
+.ka-marks{display:flex;flex-wrap:wrap;gap:10px 20px;padding:15px 0;margin-top:13px;border-block:1px dashed #aab0bb}
+.ka-marks span{display:grid;font-size:13px;line-height:1.3}
+.ka-marks b{order:1;font:700 22px/1.25 var(--ka-mono)}
+.ka-software{display:flex;gap:6px;justify-content:space-between}
+.ka-software button{flex-direction:column;gap:9px;flex:1;min-width:0}
+.ka-software b{width:clamp(32px,6cqw,54px);aspect-ratio:1;display:grid;place-items:center;box-shadow:var(--ka-raise);font:700 clamp(18px,3cqw,26px) var(--ka-mono);color:#000060;background:var(--ka-gray)}
+.ka-software small{font-size:11px;line-height:1.4;max-width:100%;overflow-wrap:anywhere}
+.ka-software button[aria-pressed=true] b{background:#000080;color:white;box-shadow:var(--ka-inset)}
+.ka-software button[aria-pressed=true] small{background:#d7e5fb}
+.ka-skill-info{border-top:1px solid #808080;padding-top:22px;margin-top:22px}
+.ka-skill-info small{display:inline-block;background:#d7e5fb;padding:0 7px;margin-bottom:6px;font:700 14px/1.6 var(--ka-mono)}
+.ka-profile .ka-skill-info p{margin-top:9px}
+.ka-app .ka-address{
+  background:var(--ka-paper);padding:2px;
+  box-shadow:var(--ka-inset);width:min(90%,600px);margin:auto;
+}
+.ka-app.ka-contact{display:flex;padding:20px 0}
+.ka-address header{display:flex;align-items:center;gap:12px;padding:13px 20px;background:var(--ka-blue);color:white}
+.ka-address h1{font-weight:800;font-size:23px;line-height:1.32;letter-spacing:.04em}
+.ka-address header small{font-size:14px;font-weight:600;align-self:flex-end}
+.ka-address header svg{margin-left:auto;fill:#fff}
+.ka-address section{padding:15px 20px;display:flex;gap:20px;align-items:center}
+.ka-lines{flex:1;min-width:0}
+.ka-lines>div{display:flex;align-items:center;gap:12px;min-height:43px}
+.ka-lines>div+div{border-top:1px dashed #aab0bb}
+.ka-lines>div small{font-size:13px;color:var(--ka-soft);flex:none}
+.ka-lines>div :is(a,span){font-size:14px;font-weight:600;user-select:text;overflow-wrap:anywhere}
+.ka-lines a:hover{background:#daebff}
+.ka-lines button{margin-left:auto;min-width:32px;height:30px;box-shadow:var(--ka-raise);background:var(--ka-gray)}
+.ka-lines button:hover{background:#d4d6db}
+.ka-lines button:active{box-shadow:var(--ka-inset)}
+.ka-lines a{color:var(--ka-navy);text-decoration:underline;text-underline-offset:2px}
+.ka-address figure{flex:none;width:108px}
+.ka-address figure img{padding:5px;background:#fff;box-shadow:var(--ka-etched);width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.ka-address figcaption{text-align:center;font-size:12px;padding-top:3px}
+.ka-address footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #808080;padding:12px 20px;background:#dfdfdf}
+.ka-address footer span{font-size:13px}
+.ka-app.ka-paint{user-select:none;overflow:auto}
+.ka-studio{display:flex;flex-direction:column;height:100%;min-height:300px;min-width:262px}
+.ka-app .ka-bar{display:flex;gap:6px;align-items:center;padding:8px;flex:none}
+.ka-app .ka-bar button{padding:5px 9px}
+.ka-space{flex:1}
+.ka-desk{display:flex;flex:1;min-height:0;gap:7px;padding:0 8px}
+.ka-tools{display:grid;grid-template-columns:repeat(2,34px);flex:none;gap:0;align-content:start}
+.ka-app .ka-tools button{padding:0}
+.ka-tools button[aria-pressed=true]{background:var(--ka-blue)}
+.ka-tools .ka-symbol{width:19px;height:19px}
+.ka-brushes{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr);background:var(--ka-paper);margin-top:7px;padding:2px;box-shadow:var(--ka-inset)}
+.ka-app .ka-brushes button{border:0;border-radius:0;box-shadow:none;background:none}
+.ka-brushes i{display:block;background:currentColor}
+.ka-app .ka-brushes button[aria-pressed=true],.ka-app .ka-brushes button[aria-pressed=true]:hover:not(:disabled){background:var(--ka-navy);color:white;box-shadow:none}
+.ka-paper{background:#808080;box-shadow:var(--ka-inset);display:flex;align-items:center;justify-content:center;flex:1;min-width:0}
+.ka-surface{position:relative;overflow:hidden;flex:none;background:white;box-shadow:0 0 0 1px #000}
+.ka-surface canvas{width:100%;height:100%;touch-action:none;cursor:crosshair;display:block;image-rendering:pixelated;background:white}
+.ka-surface canvas:focus{outline:none}
+.ka-surface.ka-grid:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,#00000024 1px,transparent 1px),linear-gradient(to bottom,#00000024 1px,transparent 1px);background-size:calc(100% / 160) 1%;pointer-events:none}
+.ka-tip{position:absolute;display:none;border:1px solid #000080;outline:1px solid white;pointer-events:none;opacity:.75}
+.ka-palette{display:flex;gap:13px;align-items:center;flex:none;padding:10px}
+.ka-palette label{width:42px;height:42px;background:var(--ink);flex:none;position:relative;box-shadow:var(--ka-inset)}
+.ka-palette input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.ka-palette label:focus-within{outline:2px dotted #000080;outline-offset:2px}
+.ka-palette>div{display:grid;grid-template-columns:repeat(10,minmax(14px,29px));gap:4px;flex:1}
+.ka-palette button{height:22px;background:var(--ink);box-shadow:var(--ka-inset)}
+.ka-palette button[aria-pressed=true]{outline:1px dotted #000;outline-offset:1px}
+.ka-palette button:hover{transform:translateY(-1px)}
+.ka-app .ka-color,.ka-app .ka-xy{font:700 13px/1 var(--ka-mono)}
+.ka-app .ka-footer{padding:4px 8px;margin:0 4px 4px;box-shadow:var(--ka-etched);background:var(--ka-gray);font-size:12px;line-height:1.4}
+.ka-footer>span:last-child{font:12px/1.4 var(--ka-mono);padding-left:10px;margin-left:6px;border-left:1px solid #808080}
+@container ka (max-width:640px){
+  .ka-app .ka-profile{display:flex;flex-direction:column;min-height:390px}
+  .ka-profile .ka-bio{width:100%;display:grid;grid-template-columns:66px 1fr auto;gap:14px;text-align:left}
+  .ka-profile .ka-bio figure{width:100%;padding:3px}
+  .ka-profile .ka-bio h1{text-align:left;font-size:19px}
+  .ka-bio strong{font-size:10px}
+  .ka-bio span{font-size:11px;margin-top:4px;padding:0 5px}
+  .ka-actions{width:auto}
+  .ka-actions .ka-btn{font-size:12px;min-height:32px;padding:4px 7px;gap:4px}
+  .ka-actions .ka-symbol{width:14px;height:14px}
+  .ka-profile .ka-folder{flex:1}
+  .ka-profile nav{gap:2px}
+  .ka-profile nav button{min-height:38px;font-size:13px}
+  .ka-app .ka-project{display:block;overflow:auto}
+  .ka-project img{float:right;width:60px;margin:4px 4px 5px 8px}
+  .ka-project small>span{display:none}
+  .ka-project b{font-size:14px}
+  .ka-project>span>span{display:block;clear:both}
+  .ka-browse{margin-top:15px;padding-top:12px;gap:8px}
+  .ka-app .ka-shortcuts{max-width:none;width:100%;flex:none}
+  .ka-project .ka-symbol{display:none}
+  .ka-software small{display:none}
+  .ka-app .ka-address{width:94%}
+  .ka-address section,.ka-address footer,.ka-address header{padding:12px}
+  .ka-address section{gap:10px}
+  .ka-lines>div{gap:7px}
+  .ka-address figure{width:92px}
+}
+@container ka (max-width:465px){
+  .ka-address section{display:block}
+  .ka-address figure{margin:10px auto 0;width:107px}
+  .ka-address h1{font-size:20px}
+  .ka-profile nav button{font-size:12px}
+  .ka-app .ka-color,.ka-bar button span{display:none}
+  .ka-app .ka-bar button{min-width:32px;padding:4px 6px;font-size:12px}
+  .ka-app .ka-palette{gap:9px}
+  .ka-app .ka-palette label{width:35px;height:41px}
+}
+@container ka (max-width:600px) or (max-height:405px){
+  .ka-app .ka-desk{flex-direction:column;gap:6px}
+  .ka-app .ka-tools{display:flex;flex-wrap:wrap;gap:4px}
+  .ka-app .ka-tools>button{flex:1;min-width:24px}
+  .ka-app .ka-brushes{grid-template-columns:repeat(4,1fr);margin-top:0;flex:1 0 128px}
+  .ka-app .ka-brushes button{min-height:29px}
+  .ka-app .ka-studio{min-height:348px}
+  .ka-app .ka-tools .ka-symbol{width:16px;height:16px}
+}
+@container ka (max-width:334px) {
+  .ka-app .ka-bio{grid-template-columns:44px 1fr auto;gap:8px}
+  .ka-app .ka-project img{display:none}
+  .ka-app .ka-browse{display:block}
+  .ka-app .ka-shortcuts{min-width:0}
+  .ka-app .ka-bio strong,.ka-xy{display:none}
+  .ka-app .ka-actions .ka-symbol{display:none}
+  .ka-app .ka-lines>div :is(a,span){font-size:12px}
+  .ka-app .ka-profile{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){.ka-app .ka-project img{transition:none}}
+
